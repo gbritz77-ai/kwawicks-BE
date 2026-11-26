@@ -162,7 +162,8 @@ public class HubSalesController : ControllerBase
             var immediatePayTypes = new[] { "Cash", "EFT", "Card", "CardMachine", "Split" };
             bool creditCharged = false;
             decimal newCreditBalance = 0m;
-            if (immediatePayTypes.Contains(normalizedPaymentType))
+            var isStaffSale = !string.IsNullOrWhiteSpace(request.StaffMemberId);
+            if (immediatePayTypes.Contains(normalizedPaymentType) || isStaffSale)
             {
                 await _invoiceService.ConfirmPaymentAsync(invoiceId, ct);
                 if (normalizedPaymentType == "Credit" && !string.IsNullOrWhiteSpace(customerId))
