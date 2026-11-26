@@ -287,7 +287,9 @@ builder.Services.AddScoped<IUserManagementService>(sp =>
         userPoolId));
 
 var authority      = "https://cognito-idp." + cognitoRegion + ".amazonaws.com/" + userPoolId;
-var branchJwtSecret = builder.Configuration["BranchJwt:Secret"] ?? "REPLACE_WITH_SECURE_SECRET_MIN_32_CHARS";
+// Without a real secret, validate against a throwaway random key so no branch token can be accepted.
+var branchJwtSecret = BranchJwtConfig.GetSecret(builder.Configuration)
+    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
 
 builder.Services.AddAuthentication(options =>
 {

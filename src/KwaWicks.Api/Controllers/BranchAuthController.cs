@@ -1,3 +1,4 @@
+using KwaWicks.Api.Extensions;
 using KwaWicks.Application.DTOs;
 using KwaWicks.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -26,7 +27,9 @@ public class BranchAuthController : ControllerBase
     {
         try
         {
-            var secret = _config["BranchJwt:Secret"] ?? "REPLACE_WITH_SECURE_SECRET_MIN_32_CHARS";
+            var secret = BranchJwtConfig.GetSecret(_config);
+            if (secret is null)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Branch login is not configured." });
             var result = await _service.LoginAsync(req, secret, ct);
             return Ok(result);
         }
