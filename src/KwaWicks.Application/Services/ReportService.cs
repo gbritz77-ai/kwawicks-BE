@@ -198,6 +198,7 @@ public class ReportService : IReportService
                     DriverName = g.First().AssignedDriverName,
                     DeliveriesCompleted = g.Count(),
                     TotalValue = totalValue,
+                    TotalLoadedQty = g.SelectMany(o => o.Lines).Sum(l => l.Quantity),
                     TotalDeadReturns = g.SelectMany(o => o.Lines).Sum(l => l.InspectedDeadQty),
                     TotalMutilatedReturns = g.SelectMany(o => o.Lines).Sum(l => l.InspectedMutilatedQty),
                     TotalShortQty = g.SelectMany(o => o.Lines).Sum(l => Math.Max(0, l.Quantity - l.DeliveredQty - l.TotalReturnedQty)),

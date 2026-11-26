@@ -99,6 +99,7 @@ public class DriverPerformanceItem
     public string DriverName { get; set; } = "";
     public int DeliveriesCompleted { get; set; }
     public decimal TotalValue { get; set; }
+    public int TotalLoadedQty { get; set; }
     public int TotalDeadReturns { get; set; }
     public int TotalMutilatedReturns { get; set; }
     public int TotalShortQty { get; set; }
