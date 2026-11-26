@@ -89,8 +89,7 @@ public class DeliveryOrdersController : ControllerBase
         [FromQuery] string? status,
         CancellationToken ct)
     {
-        var effectiveHubId = User.GetHubId() ?? hubId;
-        var orders = await _service.ListAsync(driverId, effectiveHubId, status, ct);
+        var orders = await _service.ListAsync(driverId, hubId, status, ct);
         return Ok(orders);
     }
 

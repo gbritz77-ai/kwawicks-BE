@@ -9,6 +9,7 @@ public interface IBranchRepository
     Task CreateAsync(Branch branch, CancellationToken ct);
     Task UpdateAsync(Branch branch, CancellationToken ct);
     Task DeleteAsync(string branchId, CancellationToken ct);
+    Task EnsureDataTableAsync(string branchId, CancellationToken ct);
 
     Task<List<BranchUser>> ListUsersAsync(string branchId, CancellationToken ct);
     Task<BranchUser?> GetUserByUsernameAsync(string username, CancellationToken ct);

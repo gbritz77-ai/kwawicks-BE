@@ -46,6 +46,7 @@ public class BranchService : IBranchService
             Permissions = req.Permissions ?? new()
         };
         await _repo.CreateAsync(branch, ct);
+        await _repo.EnsureDataTableAsync(branch.BranchId, ct);
         return MapDto(branch, new());
     }
 
@@ -124,6 +125,8 @@ public class BranchService : IBranchService
 
         if (!branch.IsActive)
             throw new UnauthorizedAccessException("This branch is disabled.");
+
+        await _repo.EnsureDataTableAsync(branch.BranchId, ct);
 
         const int expiresIn = 86400; // 24 hours
         var token = IssueJwt(user, branch, jwtSecret, expiresIn);

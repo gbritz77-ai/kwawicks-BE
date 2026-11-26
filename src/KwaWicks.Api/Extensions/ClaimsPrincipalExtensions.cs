@@ -5,8 +5,8 @@ namespace KwaWicks.Api.Extensions;
 public static class ClaimsPrincipalExtensions
 {
     /// <summary>
-    /// Returns the hub_id claim value when the caller is a branch user, otherwise null.
-    /// Cognito users (Master/Owner/Admin etc.) return null and see all data.
+    /// Returns the hub_id (branch id) claim when the caller is a branch user, otherwise null.
+    /// Used to route the request to the branch's own DynamoDB table.
     /// </summary>
     public static string? GetHubId(this ClaimsPrincipal user)
         => user.FindFirstValue("hub_id");

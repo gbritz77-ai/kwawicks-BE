@@ -16,6 +16,36 @@ public class BranchRepository : IBranchRepository
         _table = table;
     }
 
+    public static string DataTableName(string mainTable, string branchId) => $"{mainTable}-branch-{branchId}";
+
+    // Each branch keeps all its data in its own table with the same PK/SK layout as the main table.
+    public async Task EnsureDataTableAsync(string branchId, CancellationToken ct)
+    {
+        var name = DataTableName(_table, branchId);
+        try
+        {
+            await _ddb.DescribeTableAsync(name, ct);
+        }
+        catch (ResourceNotFoundException)
+        {
+            await _ddb.CreateTableAsync(new CreateTableRequest
+            {
+                TableName   = name,
+                BillingMode = BillingMode.PAY_PER_REQUEST,
+                AttributeDefinitions = new()
+                {
+                    new("PK", ScalarAttributeType.S),
+                    new("SK", ScalarAttributeType.S),
+                },
+                KeySchema = new()
+                {
+                    new("PK", KeyType.HASH),
+                    new("SK", KeyType.RANGE),
+                },
+            }, ct);
+        }
+    }
+
     // ── Branches ──────────────────────────────────────────────────────────────
 
     public async Task<List<Branch>> ListAsync(CancellationToken ct)

@@ -102,8 +102,7 @@ public class InvoicesController : ControllerBase
         [FromQuery] string? customerId,
         CancellationToken ct)
     {
-        var effectiveHubId = User.GetHubId() ?? hubId;
-        var invoices = await _service.ListAsync(effectiveHubId, customerId, ct);
+        var invoices = await _service.ListAsync(hubId, customerId, ct);
         return Ok(invoices);
     }
 

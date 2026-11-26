@@ -43,7 +43,7 @@ public class ReportsController : ControllerBase
         [FromQuery] DateTime? to,
         CancellationToken ct)
     {
-        var result = await _reports.GetDriverPerformanceAsync(from, to, User.GetHubId(), ct);
+        var result = await _reports.GetDriverPerformanceAsync(from, to, null, ct);
         return Ok(result);
     }
 
@@ -54,7 +54,7 @@ public class ReportsController : ControllerBase
         [FromQuery] DateTime? to,
         CancellationToken ct)
     {
-        var result = await _reports.GetReturnsSummaryAsync(from, to, User.GetHubId(), ct);
+        var result = await _reports.GetReturnsSummaryAsync(from, to, null, ct);
         return Ok(result);
     }
 
@@ -67,7 +67,7 @@ public class ReportsController : ControllerBase
         [FromQuery] DateTime? to,
         CancellationToken ct)
     {
-        var result = await _reports.GetInvoicesAsync(customerId, paymentStatus, from, to, User.GetHubId(), ct);
+        var result = await _reports.GetInvoicesAsync(customerId, paymentStatus, from, to, null, ct);
         return Ok(result);
     }
 
@@ -78,7 +78,7 @@ public class ReportsController : ControllerBase
         [FromQuery] DateTime? to,
         CancellationToken ct)
     {
-        var result = await _reports.GetDeliveryStatusSummaryAsync(from, to, User.GetHubId(), ct);
+        var result = await _reports.GetDeliveryStatusSummaryAsync(from, to, null, ct);
         return Ok(result);
     }
 

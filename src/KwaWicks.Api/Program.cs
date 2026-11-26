@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using KwaWicks.Api.Extensions;
 using KwaWicks.Application.Interfaces;
 using KwaWicks.Application.Services;
 using KwaWicks.Application.DTOs;
@@ -84,87 +85,89 @@ builder.Services.AddSingleton<IAmazonS3>(_ =>
     new AmazonS3Client(RegionEndpoint.GetBySystemName(awsRegion))
 );
 
-// Repositories (single-table PK/SK pattern)
+// Repositories (single-table PK/SK pattern). Branch users are routed to their own table.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp => new TableNameProvider(sp.GetRequiredService<IHttpContextAccessor>(), tableName));
 builder.Services.AddScoped<ISpeciesRepository>(sp =>
-    new SpeciesRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new SpeciesRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IClientRepository>(sp =>
-    new ClientRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new ClientRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IInvoiceRepository>(sp =>
-    new InvoiceRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new InvoiceRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IDeliveryOrderRepository>(sp =>
-    new DeliveryOrderRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new DeliveryOrderRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IHubTaskRepository>(sp =>
-    new HubTaskRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new HubTaskRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<ISupplierRepository>(sp =>
-    new SupplierRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new SupplierRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IProcurementOrderRepository>(sp =>
-    new ProcurementOrderRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new ProcurementOrderRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IInboundShipmentRepository>(sp =>
-    new InboundShipmentRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new InboundShipmentRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<ICollectionRequestRepository>(sp =>
-    new CollectionRequestRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new CollectionRequestRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IDeliveryRunRepository>(sp =>
-    new DeliveryRunRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new DeliveryRunRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IStaffMemberRepository>(sp =>
-    new StaffMemberRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new StaffMemberRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IPettyCashRepository>(sp =>
-    new PettyCashRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new PettyCashRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IClientCreditRepository>(sp =>
-    new ClientCreditRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new ClientCreditRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IHubRequestRepository>(sp =>
-    new HubRequestRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new HubRequestRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<ISettingsRepository>(sp =>
-    new SettingsRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new SettingsRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<ISlaughterRepository>(sp =>
-    new SlaughterRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new SlaughterRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<ICostAverageRepository>(sp =>
-    new CostAverageRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new CostAverageRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IOtpRepository>(sp =>
-    new OtpRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new OtpRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IBankStatementRepository>(sp =>
-    new BankStatementRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new BankStatementRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IBankTransactionRepository>(sp =>
-    new BankTransactionRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new BankTransactionRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IDriverStockAllocationRepository>(sp =>
-    new DriverStockAllocationRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new DriverStockAllocationRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IStockLossRepository>(sp =>
-    new StockLossRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new StockLossRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IVehicleTrackingRepository>(sp =>
-    new VehicleTrackingRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new VehicleTrackingRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IVehicleRepository>(sp =>
-    new VehicleRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new VehicleRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<ISiteRepository>(sp =>
-    new SiteRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new SiteRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IDipTankRepository>(sp =>
-    new DipTankRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new DipTankRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 builder.Services.AddScoped<IFuelRepository>(sp =>
-    new FuelRepository(sp.GetRequiredService<IAmazonDynamoDB>(), tableName));
+    new FuelRepository(sp.GetRequiredService<IAmazonDynamoDB>(), sp.GetRequiredService<TableNameProvider>().Name));
 
 // Services
 builder.Services.AddScoped<SpeciesService>();
